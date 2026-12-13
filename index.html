@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Виртуальная лаборатория: Законы постоянного тока (3 лабораторные работы)</title>
+  <style>
+    /* Основные цветовые переменные и тема интерфейса */
+    :root {
+      --bg-app: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #131c31;
+      --bg-input: #090f1d;
+      --border: #1e293b;
+      --border-light: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --cyan-dark: #0284c7;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --indigo: #818cf8;
+      --rose: #fb7185;
+      --rose-dark: #e11d48;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Шапка приложения */
+    header {
+      background: rgba(15, 23, 42, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-grade {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Вкладки переключения лабораторных работ */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+    }
+
+    /* Кнопки действий в шапке */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+      border-color: #475569;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0369a1, #1d4ed8);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.26);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: #fb7185;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+    }
+
+    /* Основной двухколоночный макет */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1060px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Шапка текущей лабораторной работы */
+    .lab-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lab-banner h2 {
+      font-size: 15px;
+      color: #ffffff;
+    }
+
+    .lab-banner p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Контейнер холста со схемой */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      background: #060a12;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrapper {
+        height: 380px;
+      }
+    }
+
+    canvas#mainCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.88);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    /* Оверлей срабатывания предохранителя при КЗ в Лаб. №3 */
+    .sc-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(69, 10, 10, 0.75);
+      backdrop-filter: blur(3px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .sc-overlay.visible {
+      display: flex;
+    }
+
+    .sc-overlay h3 {
+      font-size: 18px;
+      color: #fecdd3;
+      margin-bottom: 6px;
+    }
+
+    .sc-overlay p {
+      font-size: 13px;
+      color: #fda4af;
+      max-width: 440px;
+      margin-bottom: 14px;
+    }
+
+    /* Цифровые мультиметры */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .meter-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .meter-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .meter-value {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .meter-unit {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    .c-cyan { color: var(--cyan); }
+    .c-amber { color: var(--amber); }
+    .c-emerald { color: var(--emerald); }
+    .c-indigo { color: var(--indigo); }
+    .c-rose { color: var(--rose); }
+
+    /* Детализация ветвей для Лаб. №2 */
+    .branch-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .branch-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+    }
+
+    /* Карточки правой колонки */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Мини-график ВАХ в Лаб. №1 */
+    .chart-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+
+    canvas#chartCanvas {
+      width: 100%;
+      height: 155px;
+      display: block;
+    }
+
+    /* Журнал измерений */
+    .table-wrap {
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-input);
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      text-align: center;
+    }
+
+    th {
+      background: #162036;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      padding: 7px 6px;
+      position: sticky;
+      top: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 6px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-row td {
+      color: var(--text-dim);
+      font-family: var(--font-sans);
+      padding: 14px;
+    }
+
+    /* Блок самопроверки */
+    .quiz-question {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-option {
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .quiz-option.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .quiz-option.wrong {
+      background: rgba(225, 29, 72, 0.2);
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+    }
+
+    .quiz-feedback.err {
+      background: rgba(225, 29, 72, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fda4af;
+    }
+
+    /* Модальное окно теории */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: #ffffff;
+      background: #1e293b;
+    }
+
+    .theory-section {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .theory-section h4 {
+      color: var(--cyan);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .theory-section p, .theory-section li {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .theory-section ul {
+      padding-left: 18px;
+      margin-top: 4px;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 4px 10px;
+      border-radius: 7px;
+      margin: 6px 6px 2px 0;
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Верхняя навигационная панель -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <span>Виртуальная лаборатория: Законы постоянного тока</span>
+          <span class="badge-grade">10 класс • 3 лабораторные</span>
+        </div>
+        <div class="brand-sub">Интерактивное моделирование законов электродинамики</div>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-lab="1">Лаб. №1: Закон Ома</button>
+      <button class="tab-btn" data-lab="2">Лаб. №2: Соединение проводников</button>
+      <button class="tab-btn" data-lab="3">Лаб. №3: Работа, мощность и КЗ</button>
+    </nav>
+
+    <div class="header-actions">
+      <button id="btnOpenTheory" class="btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        Теория и формулы
+      </button>
+      <button id="btnResetLab" class="btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        Сброс
+      </button>
+    </div>
+  </header>
+
+  <!-- Основная рабочая область -->
+  <main>
+    <!-- Левая панель: Принципиальная схема на Canvas и измерительные приборы -->
+    <section class="panel">
+      <div class="lab-banner">
+        <div>
+          <h2 id="labTitle">Лабораторная работа №1. Закон Ома для участка цепи</h2>
+          <p id="labGoal">Цель: исследовать зависимость силы тока I от напряжения U и сопротивления R на участке цепи.</p>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background:#38bdf8; box-shadow:0 0 6px #38bdf8;"></span> Электроны (e⁻)</div>
+          <div class="legend-item"><span class="dot" style="background:#fbbf24;"></span> Направление тока (I)</div>
+          <button id="btnToggleKey" class="btn btn-emerald" style="padding: 5px 10px;">Ключ: ЗАМКНУТ</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="mainCanvas"></canvas>
+        <div class="canvas-hint">Подсказка: нажмите прямо на ключ-рубильник на схеме, чтобы замкнуть или разомкнуть цепь</div>
+
+        <!-- Оверлей срабатывания предохранителя при КЗ в Лаб. №3 -->
+        <div id="scOverlay" class="sc-overlay">
+          <h3>⚡ СРАБОТАЛА ЗАЩИТА: КОРОТКОЕ ЗАМЫКАНИЕ!</h3>
+          <p>Шунтирующая перемычка закоротила нагрузку (R → 0). Сила тока превысила допустимый порог предохранителя (I &gt; 5.0 А), плавкая вставка перегорела и обесточила цепь.</p>
+          <button id="btnReplaceFuseOverlay" class="btn btn-primary">Заменить плавкий предохранитель</button>
+        </div>
+      </div>
+
+      <!-- Цифровые мультиметры -->
+      <div id="telemetryGrid" class="telemetry-grid"></div>
+
+      <!-- Блок параметров ветвей (показывается только в Лабораторной №2) -->
+      <div id="branchDetails" class="branch-box hidden">
+        <div class="branch-item">
+          <div style="color:#94a3b8; font-family:var(--font-sans); font-size:11px; margin-bottom:2px;">Резистор R₁ (<span id="bR1Val">12</span> Ом):</div>
+          <div>Ток I₁ = <span id="bI1Val" class="c-cyan">0.50</span> А</div>
+          <div>Напряжение U₁ = <span id="bU1Val" class="c-amber">6.00</span> В</div>
+        </div>
+        <div class="branch-item">
+          <div style="color:#94a3b8; font-family:var(--font-sans); font-size:11px; margin-bottom:2px;">Резистор R₂ (<span id="bR2Val">12</span> Ом):</div>
+          <div>Ток I₂ = <span id="bI2Val" class="c-cyan">0.50</span> А</div>
+          <div>Напряжение U₂ = <span id="bU2Val" class="c-amber">6.00</span> В</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Правая панель: Регуляторы, журнал замеров, график и контрольный вопрос -->
+    <aside class="panel">
+      <!-- Блок управления параметрами -->
+      <div class="card">
+        <div class="card-title">
+          <span>Параметры установки</span>
+          <span id="formulaBadge" style="color:var(--emerald); font-family:var(--font-mono); text-transform:none;">I = U / R</span>
+        </div>
+
+        <!-- Переключатель режима для Лаб. №2 -->
+        <div id="lab2ModeSwitch" class="mode-switch hidden">
+          <button class="mode-btn active" data-conn="series">Последовательное (R₁ + R₂)</button>
+          <button class="mode-btn" data-conn="parallel">Параллельное (R₁ ∥ R₂)</button>
+        </div>
+
+        <!-- Ползунок напряжения U -->
+        <div class="control-group">
+          <div class="control-header">
+            <span>Напряжение источника (U):</span>
+            <span class="control-val"><span id="valU">12.0</span> В</span>
+          </div>
+          <input type="range" id="sliderU" min="1" max="24" step="0.5" value="12">
+        </div>
+
+        <!-- Ползунок сопротивления R / R1 -->
+        <div class="control-group">
+          <div class="control-header">
+            <span id="labelR1">Сопротивление реостата (R):</span>
+            <span class="control-val"><span id="valR1">12</span> Ом</span>
+          </div>
+          <input type="range" id="sliderR1" min="2" max="50" step="1" value="12">
+        </div>
+
+        <!-- Ползунок сопротивления R2 (только для Лаб. №2) -->
+        <div id="groupR2" class="control-group hidden">
+          <div class="control-header">
+            <span>Сопротивление резистора (R₂):</span>
+            <span class="control-val"><span id="valR2">12</span> Ом</span>
+          </div>
+          <input type="range" id="sliderR2" min="2" max="40" step="1" value="12">
+        </div>
+
+        <!-- Управление секундомером и КЗ (только для Лаб. №3) -->
+        <div id="lab3Controls" class="hidden" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <div class="controls-row" style="margin-bottom:8px;">
+            <button id="btnTimerToggle" class="btn btn-primary">▶ Старт таймера</button>
+            <button id="btnTimerReset" class="btn">Сброс времени</button>
+            <span style="font-family:var(--font-mono); font-size:13px; margin-left:auto; color:var(--amber);">t = <span id="timerLabel">0.0</span> с</span>
+          </div>
+          <div class="controls-row">
+            <button id="btnShortCircuit" class="btn btn-danger" style="flex:1; justify-content:center;">⚡ Имитация короткого замыкания (КЗ)</button>
+            <button id="btnFixFuse" class="btn hidden">Заменить предохранитель</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Журнал наблюдений и график ВАХ -->
+      <div class="card">
+        <div class="card-title">
+          <span>Журнал измерений</span>
+          <div style="display:flex; gap:6px;">
+            <button id="btnRecord" class="btn btn-primary" style="padding:4px 10px; font-size:11px;">+ Записать измерение</button>
+            <button id="btnClearLog" class="btn" style="padding:4px 8px; font-size:11px;">Очистить</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="logHead"></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Мини-график ВАХ (показывается в Лаб. №1) -->
+        <div id="chartContainer" class="chart-box">
+          <div style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span>Вольт-амперная характеристика I(U)</span>
+            <span style="color:var(--cyan);">Пунктир: теория I = U / R</span>
+          </div>
+          <canvas id="chartCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Самопроверка / Контрольный вопрос -->
+      <div class="card">
+        <div class="card-title">
+          <span>Самопроверка и вывод по лабораторной</span>
+          <span style="color:var(--indigo); font-size:11px;">Тест</span>
+        </div>
+        <div id="quizQuestion" class="quiz-question"></div>
+        <div id="quizOptions" class="quiz-options"></div>
+        <div id="quizFeedback" class="quiz-feedback"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Модальное окно «Теория и формулы» -->
+  <div id="theoryModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button id="btnCloseTheory" class="modal-close" title="Закрыть">✕</button>
+      <h3 style="font-size:18px; color:#ffffff; margin-bottom:4px;">Теоретическая справка и формулы</h3>
+      <p style="font-size:12px; color:var(--text-muted);">Краткий конспект по разделу «Постоянный электрический ток» (10 класс)</p>
+
+      <div class="theory-section">
+        <h4>1. Основные физические величины и приборы</h4>
+        <ul>
+          <li><strong>Сила тока (I, [А])</strong> — заряд, проходящий через поперечное сечение проводника за единицу времени (I = q / t). Измеряется <strong>амперметром</strong>, который включается в цепь <em>последовательно</em>.</li>
+          <li><strong>Напряжение (U, [В])</strong> — работа электрического поля по перемещению единичного положительного заряда (U = A / q). Измеряется <strong>вольтметром</strong>, который подключается <em>параллельно</em> исследуемому участку.</li>
+          <li><strong>Сопротивление (R, [Ом])</strong> — свойство проводника препятствовать направленному движению зарядов (R = ρ · l / S).</li>
+        </ul>
+      </div>
+
+      <div class="theory-section">
+        <h4>2. Лабораторная работа №1: Закон Ома для участка цепи</h4>
+        <p>Сила тока на однородном участке цепи прямо пропорциональна приложенному напряжению и обратно пропорциональна сопротивлению этого участка:</p>
+        <div>
+          <span class="formula-pill">I = U / R</span>
+          <span class="formula-pill">U = I · R</span>
+          <span class="formula-pill">R = U / I</span>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h4>3. Лабораторная работа №2: Соединение проводников</h4>
+        <p><strong>Последовательное соединение (R₁ + R₂):</strong> проводники включены друг за другом без разветвлений.</p>
+        <div>
+          <span class="formula-pill">Iобщ = I₁ = I₂</span>
+          <span class="formula-pill">Uобщ = U₁ + U₂</span>
+          <span class="formula-pill">Rобщ = R₁ + R₂</span>
+        </div>
+        <p style="margin-top:8px;"><strong>Параллельное соединение (R₁ ∥ R₂):</strong> проводники подключены к одной паре узлов.</p>
+        <div>
+          <span class="formula-pill">Uобщ = U₁ = U₂</span>
+          <span class="formula-pill">Iобщ = I₁ + I₂</span>
+          <span class="formula-pill">1/Rобщ = 1/R₁ + 1/R₂</span>
+          <span class="formula-pill">Rобщ = (R₁·R₂)/(R₁+R₂)</span>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h4>4. Лабораторная работа №3: Работа, мощность, закон Джоуля — Ленца и КЗ</h4>
+        <p>При прохождении тока электрическая энергия преобразуется во внутреннюю энергию проводника (нагрев):</p>
+        <div>
+          <span class="formula-pill">P = U · I = I² · R</span>
+          <span class="formula-pill">A = U · I · t</span>
+          <span class="formula-pill">Q = I² · R · t</span>
+        </div>
+        <p style="margin-top:8px;"><strong>Короткое замыкание (КЗ)</strong> возникает при соединении полюсов источника проводником с ничтожно малым сопротивлением (R → 0). Сила тока резко возрастает, что вызывает перегрев проводов и срабатывание плавкого предохранителя.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // СОСТОЯНИЕ ПРИЛОЖЕНИЯ И КОНФИГУРАЦИИ ЛАБОРАТОРНЫХ РАБОТ
+      // =========================================================================
+      const state = {
+        activeLab: 1,         // 1, 2 или 3
+        isClosed: true,       // Состояние ключа-рубильника
+        u: 12.0,              // Напряжение источника (В)
+        r1: 12.0,             // Сопротивление R или R1 (Ом)
+        r2: 12.0,             // Сопротивление R2 (Ом)
+        connType: 'series',   // 'series' | 'parallel' (Лаб. №2)
+        timerRunning: false,
+        elapsedTime: 0.0,
+        scActive: false,      // Активна ли шунтирующая перемычка КЗ
+        fuseBlown: false,     // Перегорел ли предохранитель
+        scTimerId: null,
+        sparkAlpha: 0,
+        chargePhase: 0,
+        chargePhase1: 0,
+        chargePhase2: 0,
+        logs: {
+          1: [],
+          2: [],
+          3: []
+        },
+        quizAnswered: {
+          1: null,
+          2: null,
+          3: null
+        }
+      };
+
+      const LAB_META = {
+        1: {
+          title: 'Лабораторная работа №1. Закон Ома для участка цепи',
+          goal: 'Цель: исследовать зависимость силы тока I от напряжения U и сопротивления R на участке цепи.',
+          formula: 'I = U / R',
+          r1Label: 'Сопротивление реостата (R):',
+          logHeaders: ['№', 'U, В', 'R, Ом', 'I, А'],
+          quiz: {
+            question: 'Как изменится сила тока на участке цепи, если напряжение на его концах увеличить в 3 раза, а сопротивление уменьшить в 2 раза?',
+            options: [
+              'Увеличится в 1.5 раза',
+              'Увеличится в 6 раз',
+              'Уменьшится в 6 раз',
+              'Не изменится'
+            ],
+            correctIndex: 1,
+            explanation: 'Вывод подтвержден: по закону Ома I = U / R. Рост напряжения в 3 раза и уменьшение сопротивления в 2 раза увеличивают силу тока в 3 × 2 = 6 раз.'
+          }
+        },
+        2: {
+          title: 'Лабораторная работа №2. Последовательное и параллельное соединение',
+          goal: 'Цель: проверить законы распределения токов, напряжений и эквивалентного сопротивления Rобщ.',
+          formula: 'Rобщ = R₁ + R₂',
+          r1Label: 'Сопротивление резистора (R₁):',
+          logHeaders: ['№', 'Тип', 'U, В', 'R₁/R₂, Ом', 'Rобщ, Ом', 'Iобщ, А'],
+          quiz: {
+            question: 'Два резистора сопротивлением 10 Ом и 30 Ом соединены параллельно. В каком из них сила тока будет больше и во сколько раз?',
+            options: [
+              'В резисторе 10 Ом в 3 раза больше',
+              'В резисторе 30 Ом в 3 раза больше',
+              'Сила тока в обоих резисторах одинакова',
+              'В резисторе 10 Ом в 2 раза больше'
+            ],
+            correctIndex: 0,
+            explanation: 'Вывод подтвержден: при параллельном соединении напряжение на ветвях одинаково. По закону Ома I = U / R ток больше в резисторе с меньшим сопротивлением (30 / 10 = 3 раза).'
+          }
+        },
+        3: {
+          title: 'Лабораторная работа №3. Работа, мощность тока и короткое замыкание',
+          goal: 'Цель: измерить мощность P и теплоту Q = I²·R·t, исследовать работу плавкого предохранителя при КЗ.',
+          formula: 'P = I² · R | Q = P · t',
+          r1Label: 'Сопротивление нагрузки (R):',
+          logHeaders: ['№', 'U, В', 'R, Ом', 'I, А', 'P, Вт', 't, с', 'Q, Дж'],
+          quiz: {
+            question: 'Почему при коротком замыкании (КЗ) резко возрастает температура проводов и перегорает плавкий предохранитель?',
+            options: [
+              'Потому что сопротивление цепи стремится к бесконечности',
+              'Потому что сопротивление резко падает (R → 0), ток I резко растет, а теплота Q ~ I²',
+              'Потому что напряжение источника увеличивается в десятки раз',
+              'Потому что электроны перестают двигаться по цепи'
+            ],
+            correctIndex: 1,
+            explanation: 'Вывод подтвержден: при КЗ сопротивление участка падает почти до нуля, сила тока резко возрастает, а количество теплоты Q = I²·R·t растет пропорционально квадрату тока.'
+          }
+        }
+      };
+
+      // =========================================================================
+      // ССЫЛКИ НА ЭЛЕМЕНТЫ DOM
+      // =========================================================================
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const chartCanvas = document.getElementById('chartCanvas');
+      const chartCtx = chartCanvas.getContext('2d');
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const labTitle = document.getElementById('labTitle');
+      const labGoal = document.getElementById('labGoal');
+      const formulaBadge = document.getElementById('formulaBadge');
+      const btnToggleKey = document.getElementById('btnToggleKey');
+      const telemetryGrid = document.getElementById('telemetryGrid');
+      const branchDetails = document.getElementById('branchDetails');
+
+      const lab2ModeSwitch = document.getElementById('lab2ModeSwitch');
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const sliderU = document.getElementById('sliderU');
+      const sliderR1 = document.getElementById('sliderR1');
+      const sliderR2 = document.getElementById('sliderR2');
+      const valU = document.getElementById('valU');
+      const valR1 = document.getElementById('valR1');
+      const valR2 = document.getElementById('valR2');
+      const labelR1 = document.getElementById('labelR1');
+      const groupR2 = document.getElementById('groupR2');
+
+      const lab3Controls = document.getElementById('lab3Controls');
+      const btnTimerToggle = document.getElementById('btnTimerToggle');
+      const btnTimerReset = document.getElementById('btnTimerReset');
+      const timerLabel = document.getElementById('timerLabel');
+      const btnShortCircuit = document.getElementById('btnShortCircuit');
+      const btnFixFuse = document.getElementById('btnFixFuse');
+      const scOverlay = document.getElementById('scOverlay');
+      const btnReplaceFuseOverlay = document.getElementById('btnReplaceFuseOverlay');
+
+      const btnRecord = document.getElementById('btnRecord');
+      const btnClearLog = document.getElementById('btnClearLog');
+      const logHead = document.getElementById('logHead');
+      const logBody = document.getElementById('logBody');
+      const chartContainer = document.getElementById('chartContainer');
+
+      const quizQuestion = document.getElementById('quizQuestion');
+      const quizOptions = document.getElementById('quizOptions');
+      const quizFeedback = document.getElementById('quizFeedback');
+
+      const theoryModal = document.getElementById('theoryModal');
+      const btnOpenTheory = document.getElementById('btnOpenTheory');
+      const btnCloseTheory = document.getElementById('btnCloseTheory');
+      const btnResetLab = document.getElementById('btnResetLab');
+
+      // Координаты ключа на Canvas для клика мышью
+      let switchHitbox = { x: 0, y: 0, r: 36 };
+
+      // =========================================================================
+      // ФИЗИЧЕСКИЕ РАСЧЕТЫ ДЛЯ КАЖДОЙ ЛАБОРАТОРНОЙ РАБОТЫ
+      // =========================================================================
+      function calculatePhysics() {
+        const active = state.isClosed && !state.fuseBlown;
+
+        if (state.activeLab === 1) {
+          const i = active ? state.u / state.r1 : 0;
+          return {
+            iTotal: i,
+            uTotal: state.isClosed ? state.u : 0,
+            rTotal: state.r1
+          };
+        }
+
+        if (state.activeLab === 2) {
+          let rTotal, iTotal, i1, i2, u1, u2;
+          if (state.connType === 'series') {
+            rTotal = state.r1 + state.r2;
+            iTotal = active ? state.u / rTotal : 0;
+            i1 = iTotal;
+            i2 = iTotal;
+            u1 = i1 * state.r1;
+            u2 = i2 * state.r2;
+          } else {
+            rTotal = (state.r1 * state.r2) / (state.r1 + state.r2);
+            iTotal = active ? state.u / rTotal : 0;
+            u1 = active ? state.u : 0;
+            u2 = active ? state.u : 0;
+            i1 = active ? state.u / state.r1 : 0;
+            i2 = active ? state.u / state.r2 : 0;
+          }
+          return {
+            iTotal,
+            uTotal: active ? state.u : 0,
+            rTotal,
+            i1,
+            i2,
+            u1,
+            u2
+          };
+        }
+
+        if (state.activeLab === 3) {
+          if (!active) {
+            return { iTotal: 0, uTotal: 0, rTotal: state.r1, power: 0, work: 0, heat: 0 };
+          }
+          const effectiveR = state.scActive ? 0.25 : state.r1;
+          const iTotal = state.u / effectiveR;
+          const power = state.scActive ? (iTotal * iTotal * 0.25) : (iTotal * iTotal * state.r1);
+          const work = power * state.elapsedTime;
+          const heat = work;
+          return {
+            iTotal,
+            uTotal: state.scActive ? 0.4 : state.u,
+            rTotal: effectiveR,
+            power,
+            work,
+            heat
+          };
+        }
+      }
+
+      // =========================================================================
+      // ОБНОВЛЕНИЕ ЦИФРОВЫХ ПРИБОРОВ И ТАБЛИЦЫ ИЗМЕРЕНИЙ
+      // =========================================================================
+      function updateTelemetry() {
+        const phys = calculatePhysics();
+
+        if (state.activeLab === 1) {
+          telemetryGrid.innerHTML = `
+            <div class="meter-card">
+              <div class="meter-label"><span>Амперметр (I)</span><span class="c-cyan">A</span></div>
+              <div class="meter-value c-cyan">${phys.iTotal.toFixed(2)} <span class="meter-unit">А</span></div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-label"><span>Вольтметр (U)</span><span class="c-amber">V</span></div>
+              <div class="meter-value c-amber">${phys.uTotal.toFixed(1)} <span class="meter-unit">В</span></div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-label"><span>Сопротивление (R)</span><span class="c-emerald">Ω</span></div>
+              <div class="meter-value c-emerald">${phys.rTotal.toFixed(1)} <span class="meter-unit">Ом</span></div>
+            </div>
+          `;
+        } else if (state.activeLab === 2) {
+          telemetryGrid.innerHTML = `
+            <div class="meter-card">
+              <div class="meter-label"><span>Общий ток (Iобщ)</span><span class="c-cyan">A</span></div>
+              <div class="meter-value c-cyan">${phys.iTotal.toFixed(2)} <span class="meter-unit">А</span></div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-label"><span>Напряжение (Uобщ)</span><span class="c-amber">V</span></div>
+              <div class="meter-value c-amber">${phys.uTotal.toFixed(1)} <span class="meter-unit">В</span></div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-label"><span>Общее сопр. (Rобщ)</span><span class="c-emerald">Ω</span></div>
+              <div class="meter-value c-emerald">${phys.rTotal.toFixed(2)} <span class="meter-unit">Ом</span></div>
+            </div>
+          `;
+
+          document.getElementById('bR1Val').textContent = state.r1;
+          document.getElementById('bR2Val').textContent = state.r2;
+          document.getElementById('bI1Val').textContent = phys.i1.toFixed(2);
+          document.getElementById('bU1Val').textContent = phys.u1.toFixed(2);
+          document.getElementById('bI2Val').textContent = phys.i2.toFixed(2);
+          document.getElementById('bU2Val').textContent = phys.u2.toFixed(2);
+        } else if (state.activeLab === 3) {
+          telemetryGrid.innerHTML = `
+            <div class="meter-card">
+              <div class="meter-label"><span>Ток (I)</span><span class="c-cyan">A</span></div>
+              <div class="meter-value c-cyan">${phys.iTotal.toFixed(2)} <span class="meter-unit">А</span></div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-label"><span>Мощность (P)</span><span class="c-amber">W</span></div>
+              <div class="meter-value c-amber">${phys.power.toFixed(1)} <span class="meter-unit">Вт</span></div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-label"><span>Время (t)</span><span class="c-indigo">s</span></div>
+              <div class="meter-value c-indigo">${state.elapsedTime.toFixed(1)} <span class="meter-unit">с</span></div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-label"><span>Работа (A)</span><span class="c-emerald">J</span></div>
+              <div class="meter-value c-emerald">${phys.work.toFixed(1)} <span class="meter-unit">Дж</span></div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-label"><span>Теплота (Q)</span><span class="c-rose">J</span></div>
+              <div class="meter-value c-rose">${phys.heat.toFixed(1)} <span class="meter-unit">Дж</span></div>
+            </div>
+          `;
+        }
+      }
+
+      function renderLogTable() {
+        const meta = LAB_META[state.activeLab];
+        logHead.innerHTML = `<tr>${meta.logHeaders.map(h => `<th>${h}</th>`).join('')}</tr>`;
+
+        const rows = state.logs[state.activeLab];
+        if (!rows.length) {
+          logBody.innerHTML = `<tr class="empty-row"><td colspan="${meta.logHeaders.length}">Нажмите «+ Записать измерение», чтобы зафиксировать показания приборов</td></tr>`;
+          return;
+        }
+
+        logBody.innerHTML = rows.map((r, idx) => {
+          return `<tr><td>${idx + 1}</td>${r.map(cell => `<td>${cell}</td>`).join('')}</tr>`;
+        }).join('');
+      }
+
+      // =========================================================================
+      // ОТРИСОВКА ГРАФИКА ВАХ I(U) ДЛЯ ЛАБОРАТОРНОЙ №1
+      // =========================================================================
+      function renderChart() {
+        if (state.activeLab !== 1) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const rect = chartCanvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+
+        chartCanvas.width = rect.width * dpr;
+        chartCanvas.height = rect.height * dpr;
+        chartCtx.save();
+        chartCtx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const padL = 38;
+        const padR = 16;
+        const padT = 14;
+        const padB = 26;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        chartCtx.clearRect(0, 0, w, h);
+
+        const maxU = 25;
+        const currentTheoryMaxI = maxU / state.r1;
+        const loggedMaxI = state.logs[1].reduce((m, row) => Math.max(m, parseFloat(row[2])), 0);
+        const maxI = Math.max(2.0, Math.ceil(Math.max(currentTheoryMaxI, loggedMaxI) * 1.15));
+
+        const toX = (u) => padL + (u / maxU) * plotW;
+        const toY = (i) => padT + plotH - (i / maxI) * plotH;
+
+        chartCtx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+        chartCtx.lineWidth = 1;
+        for (let step = 0; step <= 5; step++) {
+          const uVal = (maxU / 5) * step;
+          const x = toX(uVal);
+          chartCtx.beginPath();
+          chartCtx.moveTo(x, padT);
+          chartCtx.lineTo(x, padT + plotH);
+          chartCtx.stroke();
+
+          chartCtx.fillStyle = '#64748b';
+          chartCtx.font = '10px monospace';
+          chartCtx.textAlign = 'center';
+          chartCtx.fillText(uVal.toFixed(0), x, h - 8);
+        }
+
+        for (let step = 0; step <= 4; step++) {
+          const iVal = (maxI / 4) * step;
+          const y = toY(iVal);
+          chartCtx.beginPath();
+          chartCtx.moveTo(padL, y);
+          chartCtx.lineTo(padL + plotW, y);
+          chartCtx.stroke();
+
+          chartCtx.fillStyle = '#64748b';
+          chartCtx.font = '10px monospace';
+          chartCtx.textAlign = 'right';
+          chartCtx.fillText(iVal.toFixed(1), padL - 6, y + 3);
+        }
+
+        chartCtx.strokeStyle = '#94a3b8';
+        chartCtx.lineWidth = 1.5;
+        chartCtx.beginPath();
+        chartCtx.moveTo(padL, padT);
+        chartCtx.lineTo(padL, padT + plotH);
+        chartCtx.lineTo(padL + plotW, padT + plotH);
+        chartCtx.stroke();
+
+        chartCtx.fillStyle = '#94a3b8';
+        chartCtx.font = 'bold 10px sans-serif';
+        chartCtx.fillText('I, А', padL - 10, padT - 3);
+        chartCtx.fillText('U, В', padL + plotW - 4, h - 8);
+
+        chartCtx.save();
+        chartCtx.strokeStyle = '#38bdf8';
+        chartCtx.setLineDash([5, 4]);
+        chartCtx.lineWidth = 2;
+        chartCtx.beginPath();
+        chartCtx.moveTo(toX(0), toY(0));
+        chartCtx.lineTo(toX(maxU), toY(maxU / state.r1));
+        chartCtx.stroke();
+        chartCtx.restore();
+
+        state.logs[1].forEach((row) => {
+          const uPoint = parseFloat(row[0]);
+          const iPoint = parseFloat(row[2]);
+          const px = toX(uPoint);
+          const py = toY(iPoint);
+
+          chartCtx.fillStyle = '#fbbf24';
+          chartCtx.beginPath();
+          chartCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+          chartCtx.fill();
+          chartCtx.strokeStyle = '#0f172a';
+          chartCtx.lineWidth = 1.5;
+          chartCtx.stroke();
+        });
+
+        if (state.isClosed) {
+          const curI = state.u / state.r1;
+          const cx = toX(state.u);
+          const cy = toY(curI);
+          chartCtx.fillStyle = '#34d399';
+          chartCtx.beginPath();
+          chartCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+          chartCtx.fill();
+        }
+
+        chartCtx.restore();
+      }
+
+      // =========================================================================
+      // ТЕСТ САМОПРОВЕРКИ
+      // =========================================================================
+      function renderQuiz() {
+        const q = LAB_META[state.activeLab].quiz;
+        const chosen = state.quizAnswered[state.activeLab];
+
+        quizQuestion.textContent = q.question;
+        quizOptions.innerHTML = '';
+
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'quiz-option';
+          btn.textContent = `${idx + 1}) ${optText}`;
+
+          if (chosen !== null) {
+            if (idx === q.correctIndex) {
+              btn.classList.add('correct');
+            } else if (idx === chosen) {
+              btn.classList.add('wrong');
+            }
+          }
+
+          btn.addEventListener('click', () => {
+            state.quizAnswered[state.activeLab] = idx;
+            renderQuiz();
+          });
+
+          quizOptions.appendChild(btn);
+        });
+
+        if (chosen !== null) {
+          const isOk = chosen === q.correctIndex;
+          quizFeedback.className = `quiz-feedback show ${isOk ? 'ok' : 'err'}`;
+          quizFeedback.textContent = isOk
+            ? q.explanation
+            : 'Не совсем так. Попробуйте проанализировать формулу и выбрать другой вариант!';
+        } else {
+          quizFeedback.className = 'quiz-feedback';
+          quizFeedback.textContent = '';
+        }
+      }
+
+      // =========================================================================
+      // ОТРИСОВКА ЭЛЕКТРИЧЕСКИХ СХЕМ НА HTML5 CANVAS
+      // =========================================================================
+      function drawGrid(w, h) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+        ctx.lineWidth = 1;
+        const step = 28;
+        for (let x = step; x < w; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = step; y < h; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawWire(x1, y1, x2, y2, energized) {
+        ctx.save();
+        ctx.strokeStyle = energized ? '#0ea5e9' : '#475569';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCharges(x1, y1, x2, y2, phase, active) {
+        if (!active) return;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) return;
+
+        const spacing = 34;
+        const offset = ((phase % spacing) + spacing) % spacing;
+        const ux = dx / dist;
+        const uy = dy / dist;
+
+        ctx.save();
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 8;
+
+        for (let d = offset; d < dist; d += spacing) {
+          const px = x1 + ux * d;
+          const py = y1 + uy * d;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawBattery(cx, cy, voltage) {
+        ctx.save();
+        ctx.fillStyle = '#060a12';
+        ctx.fillRect(cx - 24, cy - 26, 48, 52);
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, cy - 22);
+        ctx.lineTo(cx - 8, cy + 22);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + 8, cy - 12);
+        ctx.lineTo(cx + 8, cy + 12);
+        ctx.stroke();
+
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillStyle = '#fbbf24';
+        ctx.textAlign = 'center';
+        ctx.fillText('+', cx - 22, cy - 10);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('−', cx + 22, cy - 10);
+
+        ctx.font = 'bold 12px monospace';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText(`U = ${voltage.toFixed(1)} В`, cx, cy + 36);
+        ctx.restore();
+      }
+
+      function drawSwitch(cx, cy, isClosed) {
+        switchHitbox = { x: cx, y: cy, r: 36 };
+        ctx.save();
+        ctx.fillStyle = '#060a12';
+        ctx.fillRect(cx - 28, cy - 28, 56, 42);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(cx - 22, cy, 4.5, 0, Math.PI * 2);
+        ctx.arc(cx + 22, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = isClosed ? '#34d399' : '#fb7185';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, cy);
+        if (isClosed) {
+          ctx.lineTo(cx + 22, cy);
+        } else {
+          ctx.lineTo(cx + 15, cy - 24);
+        }
+        ctx.stroke();
+
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = isClosed ? '#34d399' : '#fb7185';
+        ctx.textAlign = 'center';
+        ctx.fillText(isClosed ? 'Ключ замкнут' : 'Ключ разомкнут', cx, cy + 22);
+        ctx.restore();
+      }
+
+      function drawAmmeter(cx, cy, current) {
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('A', cx, cy);
+
+        ctx.font = 'bold 11px monospace';
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillText(`${current.toFixed(2)} А`, cx, cy - 32);
+        ctx.restore();
+      }
+
+      // Вольтметр: показание сдвинуто немного вверх над кружком вольтметра с отступом от провода и края холста
+      function drawVoltmeter(cx, cy, voltage) {
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('V', cx, cy);
+
+        // Надпись показания чуть выше верхнего края кружка вольтметра
+        ctx.font = 'bold 12px monospace';
+        ctx.fillStyle = '#fde68a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(`${voltage.toFixed(1)} В`, cx, cy - 28);
+        ctx.restore();
+      }
+
+      function drawResistor(cx, cy, label, ohm, subText) {
+        ctx.save();
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#818cf8';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.roundRect(cx - 42, cy - 13, 84, 26, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e0e7ff';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${label} = ${ohm} Ом`, cx, cy);
+
+        if (subText) {
+          ctx.font = '11px monospace';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(subText, cx, cy - 23);
+        }
+        ctx.restore();
+      }
+
+      function drawBulb(cx, cy, power, active, ohm) {
+        ctx.save();
+        const brightness = active ? Math.min(1, power / 60) : 0;
+
+        if (brightness > 0.02) {
+          const glowRadius = 35 + brightness * 55;
+          const grad = ctx.createRadialGradient(cx, cy, 6, cx, cy, glowRadius);
+          grad.addColorStop(0, `rgba(251, 191, 36, ${0.45 + brightness * 0.45})`);
+          grad.addColorStop(0.5, `rgba(245, 158, 11, ${brightness * 0.35})`);
+          grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = brightness > 0.02
+          ? `rgba(254, 240, 138, ${0.18 + brightness * 0.65})`
+          : '#0f172a';
+        ctx.strokeStyle = brightness > 0.1 ? '#fbbf24' : '#94a3b8';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = brightness > 0.1 ? '#ffffff' : '#64748b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 12, cy + 12);
+        ctx.lineTo(cx - 6, cy - 6);
+        ctx.lineTo(cx, cy + 4);
+        ctx.lineTo(cx + 6, cy - 6);
+        ctx.lineTo(cx + 12, cy + 12);
+        ctx.stroke();
+
+        ctx.font = 'bold 12px monospace';
+        ctx.fillStyle = '#fde68a';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Нагрузка R = ${ohm} Ом`, cx, cy - 34);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`P = ${power.toFixed(1)} Вт`, cx, cy + 38);
+        ctx.restore();
+      }
+
+      function drawFuse(cx, cy, blown, sparkAlpha) {
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = blown ? '#fb7185' : '#34d399';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(cx - 26, cy - 11, 52, 22, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = blown ? '#fb7185' : '#34d399';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (!blown) {
+          ctx.moveTo(cx - 26, cy);
+          ctx.lineTo(cx + 26, cy);
+        } else {
+          ctx.moveTo(cx - 26, cy);
+          ctx.lineTo(cx - 7, cy - 4);
+          ctx.moveTo(cx + 7, cy + 4);
+          ctx.lineTo(cx + 26, cy);
+        }
+        ctx.stroke();
+
+        if (sparkAlpha > 0) {
+          const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 38);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${sparkAlpha})`);
+          grad.addColorStop(0.4, `rgba(251, 113, 133, ${sparkAlpha * 0.8})`);
+          grad.addColorStop(1, 'rgba(251, 113, 133, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillStyle = blown ? '#fb7185' : '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText(blown ? 'Сгорел (Imax=5А)' : 'Предохранитель 5А', cx, cy + 23);
+        ctx.restore();
+      }
+
+      // Главный цикл отрисовки с запасом сверху для подписи вольтметра
+      function drawScene() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) {
+          requestAnimationFrame(drawScene);
+          return;
+        }
+
+        if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+        drawGrid(w, h);
+
+        const phys = calculatePhysics();
+        const active = state.isClosed && !state.fuseBlown && phys.iTotal > 0;
+
+        const speedBase = Math.min(6.5, phys.iTotal * 1.4);
+        if (active) {
+          state.chargePhase += speedBase;
+          if (state.activeLab === 2 && state.connType === 'parallel') {
+            state.chargePhase1 += Math.min(6.5, phys.i1 * 1.8);
+            state.chargePhase2 += Math.min(6.5, phys.i2 * 1.8);
+          }
+        }
+
+        if (state.sparkAlpha > 0) {
+          state.sparkAlpha = Math.max(0, state.sparkAlpha - 0.025);
+        }
+
+        const left = Math.max(68, w * 0.14);
+        const right = w - Math.max(68, w * 0.14);
+        // Достаточный верхний запас, чтобы вольтметр и надпись «12.0 В» над ним не обрезались сверху
+        const top = Math.max(134, h * 0.34);
+        const bottom = h - Math.max(68, h * 0.16);
+        const midX = (left + right) / 2;
+
+        // =====================================================================
+        // ЛАБОРАТОРНАЯ №1: ЗАКОН ОМА
+        // =====================================================================
+        if (state.activeLab === 1) {
+          drawWire(left, bottom, left, top, active);
+          drawWire(left, top, right, top, active);
+          drawWire(right, top, right, bottom, active);
+          drawWire(right, bottom, left, bottom, active);
+
+          // Параллельная ветвь вольтметра над резистором с запасом сверху для подписи напряжения
+          const vLeft = midX - 75;
+          const vRight = midX + 75;
+          const vTop = Math.max(54, top - 62);
+          drawWire(vLeft, top, vLeft, vTop, active);
+          drawWire(vLeft, vTop, vRight, vTop, active);
+          drawWire(vRight, vTop, vRight, top, active);
+
+          drawCharges(left, top, left, bottom, state.chargePhase, active);
+          drawCharges(right, top, left, top, state.chargePhase, active);
+          drawCharges(right, bottom, right, top, state.chargePhase, active);
+          drawCharges(left, bottom, right, bottom, state.chargePhase, active);
+
+          drawBattery(midX - 75, bottom, state.u);
+          drawSwitch(midX + 75, bottom, state.isClosed);
+          drawAmmeter(left, (top + bottom) / 2, phys.iTotal);
+          drawResistor(midX, top, 'R', state.r1, '');
+          drawVoltmeter(midX, vTop, phys.uTotal);
+        }
+
+        // =====================================================================
+        // ЛАБОРАТОРНАЯ №2: ПОСЛЕДОВАТЕЛЬНОЕ И ПАРАЛЛЕЛЬНОЕ СОЕДИНЕНИЕ
+        // =====================================================================
+        if (state.activeLab === 2) {
+          const topLab2 = Math.max(82, h * 0.24);
+          drawWire(left, bottom, left, topLab2, active);
+          drawWire(right, topLab2, right, bottom, active);
+          drawWire(right, bottom, left, bottom, active);
+
+          drawCharges(left, topLab2, left, bottom, state.chargePhase, active);
+          drawCharges(right, bottom, right, topLab2, state.chargePhase, active);
+          drawCharges(left, bottom, right, bottom, state.chargePhase, active);
+
+          if (state.connType === 'series') {
+            drawWire(left, topLab2, right, topLab2, active);
+            drawCharges(right, topLab2, left, topLab2, state.chargePhase, active);
+
+            drawResistor(midX - 70, topLab2, 'R₁', state.r1, `U₁=${phys.u1.toFixed(1)}В | I₁=${phys.i1.toFixed(2)}А`);
+            drawResistor(midX + 70, topLab2, 'R₂', state.r2, `U₂=${phys.u2.toFixed(1)}В | I₂=${phys.i2.toFixed(2)}А`);
+          } else {
+            const bLeft = midX - 105;
+            const bRight = midX + 105;
+            const y1 = Math.max(54, topLab2 - 36);
+            const y2 = Math.min(bottom - 52, topLab2 + 36);
+
+            drawWire(left, topLab2, bLeft, topLab2, active);
+            drawWire(bRight, topLab2, right, topLab2, active);
+
+            drawWire(bLeft, topLab2, bLeft, y1, active);
+            drawWire(bLeft, y1, bRight, y1, active);
+            drawWire(bRight, y1, bRight, topLab2, active);
+
+            drawWire(bLeft, topLab2, bLeft, y2, active);
+            drawWire(bLeft, y2, bRight, y2, active);
+            drawWire(bRight, y2, bRight, topLab2, active);
+
+            drawCharges(bLeft, topLab2, left, topLab2, state.chargePhase, active);
+            drawCharges(right, topLab2, bRight, topLab2, state.chargePhase, active);
+            drawCharges(bRight, y1, bLeft, y1, state.chargePhase1, active);
+            drawCharges(bRight, y2, bLeft, y2, state.chargePhase2, active);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(bLeft, topLab2, 4.5, 0, Math.PI * 2);
+            ctx.arc(bRight, topLab2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawResistor(midX, y1, 'R₁', state.r1, `I₁=${phys.i1.toFixed(2)}А | U₁=${phys.u1.toFixed(1)}В`);
+            drawResistor(midX, y2, 'R₂', state.r2, `I₂=${phys.i2.toFixed(2)}А | U₂=${phys.u2.toFixed(1)}В`);
+          }
+
+          drawBattery(midX - 75, bottom, state.u);
+          drawSwitch(midX + 75, bottom, state.isClosed);
+          drawAmmeter(left, (topLab2 + bottom) / 2, phys.iTotal);
+        }
+
+        // =====================================================================
+        // ЛАБОРАТОРНАЯ №3: МОЩНОСТЬ, ТЕПЛОТА И КОРОТКОЕ ЗАМЫКАНИЕ
+        // =====================================================================
+        if (state.activeLab === 3) {
+          const topLab3 = Math.max(76, h * 0.22);
+          drawWire(left, bottom, left, topLab3, active);
+          drawWire(left, topLab3, right, topLab3, active);
+          drawWire(right, topLab3, right, bottom, active);
+          drawWire(right, bottom, left, bottom, active);
+
+          if (state.scActive || state.fuseBlown) {
+            const scX1 = midX - 65;
+            const scX2 = midX + 65;
+            const scY = Math.min(bottom - 48, topLab3 + 56);
+            ctx.save();
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(scX1, topLab3);
+            ctx.lineTo(scX1, scY);
+            ctx.lineTo(scX2, scY);
+            ctx.lineTo(scX2, topLab3);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fb7185';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Перемычка КЗ (R → 0)', midX, scY + 15);
+            ctx.restore();
+          }
+
+          drawCharges(left, topLab3, left, bottom, state.chargePhase, active);
+          drawCharges(right, topLab3, left, topLab3, state.chargePhase, active);
+          drawCharges(right, bottom, right, topLab3, state.chargePhase, active);
+          drawCharges(left, bottom, right, bottom, state.chargePhase, active);
+
+          drawBattery(left + (right - left) * 0.22, bottom, state.u);
+          drawFuse(midX, bottom, state.fuseBlown, state.sparkAlpha);
+          drawSwitch(left + (right - left) * 0.78, bottom, state.isClosed);
+          drawAmmeter(left, (topLab3 + bottom) / 2, phys.iTotal);
+          drawBulb(midX, topLab3, phys.power, active && !state.scActive, state.r1);
+        }
+
+        ctx.restore();
+        requestAnimationFrame(drawScene);
+      }
+
+      // =========================================================================
+      // УПРАВЛЕНИЕ ВКЛАДКАМИ И СОБЫТИЯМИ
+      // =========================================================================
+      function switchLab(labNum) {
+        state.activeLab = labNum;
+        tabBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.lab) === labNum));
+
+        const meta = LAB_META[labNum];
+        labTitle.textContent = meta.title;
+        labGoal.textContent = meta.goal;
+        labelR1.textContent = meta.r1Label;
+
+        lab2ModeSwitch.classList.toggle('hidden', labNum !== 2);
+        groupR2.classList.toggle('hidden', labNum !== 2);
+        branchDetails.classList.toggle('hidden', labNum !== 2);
+        chartContainer.classList.toggle('hidden', labNum !== 1);
+        lab3Controls.classList.toggle('hidden', labNum !== 3);
+
+        if (labNum === 2) {
+          formulaBadge.textContent = state.connType === 'series' ? 'Rобщ = R₁ + R₂' : 'Rобщ = (R₁·R₂)/(R₁+R₂)';
+        } else {
+          formulaBadge.textContent = meta.formula;
+        }
+
+        if (labNum !== 3 && state.timerRunning) {
+          toggleTimer();
+        }
+
+        scOverlay.classList.toggle('visible', labNum === 3 && state.fuseBlown);
+
+        updateTelemetry();
+        renderLogTable();
+        renderChart();
+        renderQuiz();
+      }
+
+      function toggleSwitchKey() {
+        state.isClosed = !state.isClosed;
+        btnToggleKey.textContent = state.isClosed ? 'Ключ: ЗАМКНУТ' : 'Ключ: РАЗОМКНУТ';
+        btnToggleKey.className = state.isClosed ? 'btn btn-emerald' : 'btn btn-danger';
+        btnToggleKey.style.padding = '5px 10px';
+
+        if (!state.isClosed && state.timerRunning) {
+          toggleTimer();
+        }
+        updateTelemetry();
+        renderChart();
+      }
+
+      function toggleTimer() {
+        state.timerRunning = !state.timerRunning;
+        btnTimerToggle.textContent = state.timerRunning ? '⏸ Пауза таймера' : '▶ Старт таймера';
+      }
+
+      setInterval(() => {
+        if (state.activeLab === 3 && state.timerRunning && state.isClosed && !state.fuseBlown) {
+          state.elapsedTime += 0.1;
+          timerLabel.textContent = state.elapsedTime.toFixed(1);
+          updateTelemetry();
+        }
+      }, 100);
+
+      function triggerShortCircuit() {
+        if (state.fuseBlown) return;
+        if (!state.isClosed) {
+          toggleSwitchKey();
+        }
+        state.scActive = true;
+        updateTelemetry();
+
+        clearTimeout(state.scTimerId);
+        state.scTimerId = setTimeout(() => {
+          state.scActive = false;
+          state.fuseBlown = true;
+          state.sparkAlpha = 1.0;
+          if (state.timerRunning) toggleTimer();
+          scOverlay.classList.add('visible');
+          btnFixFuse.classList.remove('hidden');
+          updateTelemetry();
+        }, 650);
+      }
+
+      function repairFuse() {
+        clearTimeout(state.scTimerId);
+        state.scActive = false;
+        state.fuseBlown = false;
+        scOverlay.classList.remove('visible');
+        btnFixFuse.classList.add('hidden');
+        updateTelemetry();
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchLab(Number(btn.dataset.lab)));
+      });
+
+      btnToggleKey.addEventListener('click', toggleSwitchKey);
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (Math.hypot(x - switchHitbox.x, y - switchHitbox.y) <= switchHitbox.r) {
+          toggleSwitchKey();
+        }
+      });
+
+      sliderU.addEventListener('input', (e) => {
+        state.u = parseFloat(e.target.value);
+        valU.textContent = state.u.toFixed(1);
+        updateTelemetry();
+        renderChart();
+      });
+
+      sliderR1.addEventListener('input', (e) => {
+        state.r1 = parseFloat(e.target.value);
+        valR1.textContent = state.r1;
+        updateTelemetry();
+        renderChart();
+      });
+
+      sliderR2.addEventListener('input', (e) => {
+        state.r2 = parseFloat(e.target.value);
+        valR2.textContent = state.r2;
+        updateTelemetry();
+      });
+
+      modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.connType = btn.dataset.conn;
+          modeBtns.forEach(b => b.classList.toggle('active', b === btn));
+          formulaBadge.textContent = state.connType === 'series' ? 'Rобщ = R₁ + R₂' : 'Rобщ = (R₁·R₂)/(R₁+R₂)';
+          updateTelemetry();
+        });
+      });
+
+      btnTimerToggle.addEventListener('click', toggleTimer);
+      btnTimerReset.addEventListener('click', () => {
+        state.elapsedTime = 0;
+        timerLabel.textContent = '0.0';
+        updateTelemetry();
+      });
+
+      btnShortCircuit.addEventListener('click', triggerShortCircuit);
+      btnFixFuse.addEventListener('click', repairFuse);
+      btnReplaceFuseOverlay.addEventListener('click', repairFuse);
+
+      btnRecord.addEventListener('click', () => {
+        const phys = calculatePhysics();
+        if (state.activeLab === 1) {
+          state.logs[1].push([
+            phys.uTotal.toFixed(1),
+            phys.rTotal.toFixed(1),
+            phys.iTotal.toFixed(2)
+          ]);
+          renderChart();
+        } else if (state.activeLab === 2) {
+          state.logs[2].push([
+            state.connType === 'series' ? 'Посл.' : 'Парал.',
+            phys.uTotal.toFixed(1),
+            `${state.r1}/${state.r2}`,
+            phys.rTotal.toFixed(2),
+            phys.iTotal.toFixed(2)
+          ]);
+        } else if (state.activeLab === 3) {
+          state.logs[3].push([
+            phys.uTotal.toFixed(1),
+            phys.rTotal.toFixed(1),
+            phys.iTotal.toFixed(2),
+            phys.power.toFixed(1),
+            state.elapsedTime.toFixed(1),
+            phys.heat.toFixed(1)
+          ]);
+        }
+        renderLogTable();
+      });
+
+      btnClearLog.addEventListener('click', () => {
+        state.logs[state.activeLab] = [];
+        renderLogTable();
+        renderChart();
+      });
+
+      btnResetLab.addEventListener('click', () => {
+        state.u = 12.0;
+        state.r1 = 12.0;
+        state.r2 = 12.0;
+        sliderU.value = 12;
+        sliderR1.value = 12;
+        sliderR2.value = 12;
+        valU.textContent = '12.0';
+        valR1.textContent = '12';
+        valR2.textContent = '12';
+        if (!state.isClosed) toggleSwitchKey();
+        if (state.timerRunning) toggleTimer();
+        state.elapsedTime = 0;
+        timerLabel.textContent = '0.0';
+        repairFuse();
+        updateTelemetry();
+        renderChart();
+      });
+
+      btnOpenTheory.addEventListener('click', () => theoryModal.classList.add('open'));
+      btnCloseTheory.addEventListener('click', () => theoryModal.classList.remove('open'));
+      theoryModal.addEventListener('click', (e) => {
+        if (e.target === theoryModal) theoryModal.classList.remove('open');
+      });
+
+      window.addEventListener('resize', () => {
+        renderChart();
+      });
+
+      // Запуск приложения
+      switchLab(1);
+      requestAnimationFrame(drawScene);
+    })();
+  </script>
+</body>
+</html>
